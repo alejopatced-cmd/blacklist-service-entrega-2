@@ -24,7 +24,7 @@
         { "name": "JWT_SECRET_KEY", "valueFrom": "<JWT_SECRET_ARN>" },
         { "name": "RDS_USERNAME", "valueFrom": "<DB_SECRET_ARN>:username::" },
         { "name": "RDS_PASSWORD", "valueFrom": "<DB_SECRET_ARN>:password::" },
-        { "name": "NEW_RELIC_LICENSE_KEY", "valueFrom": "newrelic-license" }
+        { "name": "NEW_RELIC_LICENSE_KEY", "valueFrom": "arn:aws:secretsmanager:us-east-1:060344053619:secret:newrelic-license-GNRju5" }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
