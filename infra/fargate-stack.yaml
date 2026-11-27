@@ -181,6 +181,20 @@ Resources:
                   - !Ref DBSecretArn
                   - !Ref TokenSecretArn
                   - !Ref JwtSecretArn
+  # Entrega 4: permiso para leer la license key de New Relic. Va como politica
+  # aparte para no modificar el rol (evita cambios en cascada sobre el servicio).
+  NewRelicSecretPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: read-newrelic-license
+      Roles:
+        - !Ref TaskExecutionRole
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:newrelic-license-*"
 
   # Rol de la aplicacion en ejecucion: no necesita llamar a ningun servicio de AWS.
   TaskRole:
