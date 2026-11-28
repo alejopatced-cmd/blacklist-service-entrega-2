@@ -1,0 +1,129 @@
+{
+  "info": {
+    "_postman_id": "9ca6e184-fb89-4ccb-9575-55b50c88fe44",
+    "name": "Blacklist Service - Entrega 4",
+    "description": "Validación funcional de la Entrega 4 sobre AWS Fargate. Selecciona el ambiente 'Blacklist Service - Entrega 4 AWS', configura la variable secreta token y ejecuta las peticiones en orden. La URL no contiene saltos de línea ni espacios finales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 Health check (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Servicio saludable', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Comprueba que el ALB dirige tráfico al servicio correcto. No requiere token."
+      }
+    },
+    {
+      "name": "02 Agregar prod1 a lista negra (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Devuelve prod1@test.com', () => pm.expect(body.email).to.eql('prod1@test.com'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"prod1@test.com\",\n  \"app_uuid\": \"11111111-1111-1111-1111-111111111111\",\n  \"blocked_reason\": \"prueba entrega 4\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/blacklists",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "blacklists"
+          ]
+        },
+        "description": "Agrega prod1@test.com. Debe responder 201 Created."
+      }
+    },
+    {
+      "name": "03 Consultar prod1 bloqueado (200 / true)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('blacklisted = true', () => pm.expect(body.blacklisted).to.be.true);",
+              "pm.test('Motivo de Entrega 4', () => pm.expect(body.blocked_reason).to.eql('prueba entrega 4'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/blacklists/prod1@test.com",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "blacklists",
+            "prod1@test.com"
+          ]
+        },
+        "description": "Consulta el registro creado por la petición anterior. Debe responder 200 y blacklisted=true."
+      }
+    }
+  ]
+}
